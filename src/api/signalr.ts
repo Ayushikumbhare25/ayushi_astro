@@ -1,4 +1,5 @@
 import * as SignalR from "@microsoft/signalr";
+import { API_URL } from "../config/api";
 
 let connection: SignalR.HubConnection | null = null;
 
@@ -12,9 +13,12 @@ export const initializeSignalR = async () => {
   if (!connection) {
     console.log("Initializing SignalR connection...");
     connection = new SignalR.HubConnectionBuilder()
-      .withUrl("http://localhost:5247/hubs/chat", {
-        accessTokenFactory: () => token,
-      })
+      // .withUrl("http://localhost:5247/hubs/chat", {
+      //   accessTokenFactory: () => token,
+      // })
+      .withUrl(`${API_URL}/hubs/chat`, {
+  accessTokenFactory: () => token,
+})
       .withAutomaticReconnect([0, 0, 0, 5000, 5000, 10000])
       .configureLogging(SignalR.LogLevel.Information)
       .build();

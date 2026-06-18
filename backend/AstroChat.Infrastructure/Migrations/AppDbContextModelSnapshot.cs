@@ -35,11 +35,17 @@ namespace AstroChat.Infrastructure.Migrations
                     b.Property<string>("Bio")
                         .HasColumnType("text");
 
+                    b.Property<decimal>("ChatPrice")
+                        .HasColumnType("numeric");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("DisplayName")
                         .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Experience")
                         .HasColumnType("text");
 
                     b.Property<bool>("IsVerified")
@@ -81,6 +87,12 @@ namespace AstroChat.Infrastructure.Migrations
 
                     b.Property<Guid>("UserId")
                         .HasColumnType("uuid");
+
+                    b.Property<decimal>("VideoPrice")
+                        .HasColumnType("numeric");
+
+                    b.Property<decimal>("VoicePrice")
+                        .HasColumnType("numeric");
 
                     b.HasKey("Id");
 
@@ -277,14 +289,10 @@ namespace AstroChat.Infrastructure.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("Email")
-                        .IsRequired()
-                        .HasColumnType("text");
-
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
 
-                    b.Property<string>("PasswordHash")
+                    b.Property<string>("MobileNumber")
                         .IsRequired()
                         .HasColumnType("text");
 
@@ -304,10 +312,7 @@ namespace AstroChat.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("Email")
-                        .IsUnique();
-
-                    b.HasIndex("Username")
+                    b.HasIndex("MobileNumber")
                         .IsUnique();
 
                     b.ToTable("Users");

@@ -33,7 +33,7 @@ const HeroSection = () => (
         <p className="mt-6 text-lg text-muted-foreground max-w-xl">
           Instantly chat with our advanced AI astrologer for personalized birth chart analysis, daily horoscopes, compatibility insights, and spiritual guidance. Experience the future of astrology — private, accurate, and always available.
         </p>
-        <a href="/signup">
+        <a href="/login">
           <Button size="lg" className="mt-8 text-base gap-2">
             Start Your Free Astrology Chat <ArrowRight className="h-5 w-5" />
           </Button>

@@ -7,6 +7,7 @@ using AstroChat.Application.Services;
 using AstroChat.Infrastructure.Data;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 
@@ -20,7 +21,10 @@ builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(                                                                    //to use postgresql database
         builder.Configuration.GetConnectionString("DefaultConnection"),
         b => b.MigrationsAssembly("AstroChat.Infrastructure")                                    //Infrastructure layer handles database logic.
-    ));
+    )
+    .EnableSensitiveDataLogging()
+    .LogTo(Console.WriteLine, LogLevel.Information)
+);
 
 // ============================================================
 // 2. JWT AUTHENTICATION
@@ -91,7 +95,8 @@ builder.Services.AddCors(options =>
                 "http://localhost:5173",
                 "http://localhost:8080",
                 "http://localhost:8081",
-                "https://your-production-domain.com"
+                "https://your-production-domain.com",
+                 "https://ambiguity-maggot-epiphany.ngrok-free.dev"
             )
             .AllowAnyMethod()
             .AllowAnyHeader()

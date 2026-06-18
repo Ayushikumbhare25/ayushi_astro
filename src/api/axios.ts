@@ -1,10 +1,30 @@
+// import axios from "axios";
+
+// const API = axios.create({
+//   baseURL: "http://localhost:5247/api",
+// });
+
+// export default API;
 import axios from "axios";
+import { API_URL } from "../config/api";
 
 const API = axios.create({
-  baseURL: "http://localhost:5247/api",
+  baseURL: `${API_URL}/api`,
 });
 
+API.interceptors.request.use(
+  (config) => {
+    const token = localStorage.getItem("token");
+    if (token && config.headers) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+  },
+  (error) => Promise.reject(error),
+);
+
 export default API;
+
 // import axios from 'axios';
 
 // const API_URL = 'http://localhost:5000/api'; // Your backend API URL

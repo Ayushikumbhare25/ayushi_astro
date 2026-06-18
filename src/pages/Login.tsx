@@ -5,190 +5,324 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Sparkles, User, Star } from "lucide-react";
-import axios from "axios";
+import { loginUser } from "../api/auth";
 
 const Login = () => {
   const navigate = useNavigate();
   const [role, setRole] = useState<"user" | "astrologer">("user");
+  const [countryCode, setCountryCode] = useState("+1");
   const [form, setForm] = useState({
-    email: "",
-    password: "",
+    // email: "",
+    // password: ""
+    mobile: "",
   });
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
- const handleSubmit = async (e: React.FormEvent) => {
-  e.preventDefault();
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
 
-  try {
-    const response = await axios.post(
-      "http://localhost:5247/api/auth/login",
-      {
-        email: form.email,
-        password: form.password,
+    try {
+      const response = await loginUser({
+        mobile: form.mobile,
+        otp: "123",
+      });
+
+      console.log("Login response:", response);
+
+      const token = response.accessToken || response.token;
+      if (token) {
+        localStorage.setItem("token", token);
       }
-    );
 
-    console.log("Login response:", response.data);
+      if (response.user) {
+        localStorage.setItem("user", JSON.stringify(response.user));
+      }
 
-    // ✅ JWT token save karo
-    const token = response.data.token || response.data.accessToken;
-    if (token) {
-      localStorage.setItem("token", token);
+      const redirectPath =
+        response.user?.role === "Astrologer" ||
+        response.user?.Role === "Astrologer"
+          ? "/psychic-dashboard"
+          : "/astrologer";
+
+      navigate("/verify-otp", {
+        state: {
+          mobile: form.mobile,
+          countryCode,
+          redirectPath,
+        },
+      });
+    } catch (error: any) {
+      console.error("Login error:", error);
+      alert(error.response?.data?.message || "Login failed!");
     }
+  };
 
-    //  user info save karo (id + role)
-    if (response.data.user) {
-      localStorage.setItem("user", JSON.stringify(response.data.user));
-    }
+ return (
 
-    //  Redirect logic
-    if (role === "user") {
-      navigate("/astrologer");
-    } else {
-      navigate("/astrologer-dashboard");
-    }
-  } catch (error: any) {
-    console.error("Login error:", error);
-    alert(error.response?.data?.message || "Login failed!");
-  }
-};
+<div className="min-h-screen bg-white">
 
-  
+<div className="grid lg:grid-cols-2 min-h-screen">
 
-  return (
-    <div className="min-h-screen bg-background">
-      <Navbar />
-      <div className="pt-24 pb-16 px-4">
-        <div className="max-w-2xl mx-auto text-center mb-10">
-          <h1 className="text-3xl md:text-4xl font-bold font-heading text-foreground">
-            Welcome Back
-          </h1>
-          <p className="mt-4 text-muted-foreground max-w-xl mx-auto">
-            Log in to continue your astrology journey, chat with expert
-            astrologers, and access personalized insights.
-          </p>
-        </div>
+{/* LEFT IMAGE SECTION */}
 
-        <form
-          onSubmit={handleSubmit}
-          className="max-w-2xl mx-auto bg-card rounded-2xl shadow-lg p-8 space-y-6"
-        >
-          {/* Role Selection */}
-          <div className="space-y-3">
-            <Label className="text-base font-semibold">
-              I am logging in as *
-            </Label>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <button
-                type="button"
-                onClick={() => setRole("user")}
-                className={`flex flex-col items-center gap-3 p-6 rounded-xl border-2 transition-all duration-200 cursor-pointer ${
-                  role === "user"
-                    ? "border-primary bg-primary/10 shadow-md"
-                    : "border-border bg-background hover:border-primary/40"
-                }`}
-              >
-                <div
-                  className={`w-14 h-14 rounded-full flex items-center justify-center ${
-                    role === "user"
-                      ? "bg-primary text-primary-foreground"
-                      : "bg-muted text-muted-foreground"
-                  }`}
-                >
-                  <User className="h-7 w-7" />
-                </div>
-                <span className="font-semibold text-foreground">User</span>
-                <span className="text-xs text-muted-foreground text-center">
-                  Continue chatting & exploring your personalized horoscopes
-                </span>
-              </button>
+<div className="relative hidden lg:block">
 
-              <button
-                type="button"
-                onClick={() => setRole("astrologer")}
-                className={`flex flex-col items-center gap-3 p-6 rounded-xl border-2 transition-all duration-200 cursor-pointer ${
-                  role === "astrologer"
-                    ? "border-primary bg-primary/10 shadow-md"
-                    : "border-border bg-background hover:border-primary/40"
-                }`}
-              >
-                <div
-                  className={`w-14 h-14 rounded-full flex items-center justify-center ${
-                    role === "astrologer"
-                      ? "bg-primary text-primary-foreground"
-                      : "bg-muted text-muted-foreground"
-                  }`}
-                >
-                  <Star className="h-7 w-7" />
-                </div>
-                <span className="font-semibold text-foreground">
-                  Astrologer
-                </span>
-                <span className="text-xs text-muted-foreground text-center">
-                  Access your dashboard & connect with waiting clients
-                </span>
-              </button>
-            </div>
-          </div>
+<img
+src="https://images.unsplash.com/photo-1518562180175-34a163b1a9a6?q=80&w=1600"
+alt="Astrology"
+className="w-full h-screen object-cover"
+/>
 
-          <div className="space-y-2">
-            <Label htmlFor="email">Email Address *</Label>
-            <Input
-              id="email"
-              name="email"
-              type="email"
-              placeholder="you@example.com"
-              required
-              value={form.email}
-              onChange={handleChange}
-            />
-          </div>
+<div className="absolute inset-0 bg-black/25"/>
 
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <Label htmlFor="password">Password *</Label>
-              <a
-                href="/forgot-password"
-                className="text-xs text-primary hover:underline font-medium"
-              >
-                Forgot password?
-              </a>
-            </div>
-            <Input
-              id="password"
-              name="password"
-              type="password"
-              placeholder="Enter your password"
-              required
-              minLength={8}
-              value={form.password}
-              onChange={handleChange}
-            />
-          </div>
+<div className="absolute top-10 left-10">
 
-          <Button type="submit" size="lg" className="w-full gap-2 text-base">
-            <Sparkles className="h-5 w-5" />{" "}
-            {role === "user"
-              ? "Log In & Browse Astrologers"
-              : "Log In to Dashboard"}
-          </Button>
+<div className="flex items-center gap-3">
 
-          <p className="text-center text-sm text-muted-foreground">
-            Don't have an account?{" "}
-            <a
-              href="/signup"
-              className="text-primary hover:underline font-medium"
-            >
-              Sign up
-            </a>
-          </p>
-        </form>
-      </div>
-    </div>
-  );
+<div className="w-14 h-14 rounded-2xl bg-purple-600 flex items-center justify-center">
+
+<Sparkles className="text-white"/>
+
+</div>
+
+<div>
+
+<h1 className="text-4xl font-bold text-white">
+
+Astrosky
+
+</h1>
+
+<p className="text-gray-200">
+
+AI Astrology
+
+</p>
+
+</div>
+
+</div>
+
+</div>
+
+
+<div className="absolute bottom-20 left-12 max-w-lg">
+
+<h2 className="text-5xl font-bold text-white leading-tight">
+
+Unlock Your Cosmic Journey ✨
+
+</h2>
+
+<p className="text-gray-200 mt-6 text-lg leading-8">
+
+Discover personalized astrology insights,
+daily guidance and connect with experts.
+
+</p>
+
+</div>
+
+</div>
+
+
+{/* RIGHT LOGIN */}
+
+<div className="flex items-center justify-center p-10">
+
+<div className="w-full max-w-lg">
+
+<div className="mb-10">
+
+<h1 className="text-5xl font-bold">
+
+Welcome Back
+
+</h1>
+
+<p className="text-gray-500 mt-4 text-lg">
+
+Enter your mobile number to continue
+
+</p>
+
+<div className="flex flex-wrap gap-3 mt-6">
+  {[
+    { value: "user", label: "User" },
+    { value: "astrologer", label: "Psychic" },
+  ].map((option) => (
+    <button
+      key={option.value}
+      type="button"
+      onClick={() => setRole(option.value as "user" | "astrologer")}
+      className={`rounded-full px-4 py-2 border transition ${
+        role === option.value
+          ? "border-purple-600 bg-purple-50 text-purple-700"
+          : "border-gray-300 bg-white text-gray-600"
+      }`}
+    >
+      {option.label}
+    </button>
+  ))}
+</div>
+
+</div>
+
+
+<form
+onSubmit={handleSubmit}
+className="space-y-7"
+>
+
+<div>
+
+<Label className="mb-2 block">
+
+Mobile Number
+
+</Label>
+
+<div className="flex border rounded-xl overflow-hidden h-14">
+
+<select
+value={countryCode}
+onChange={(e)=>
+setCountryCode(
+e.target.value
+)
+}
+className="
+px-5
+outline-none
+bg-gray-50
+border-r
+"
+>
+
+<option value="+1">
++1 US
+</option>
+
+<option value="+91">
++91 India
+</option>
+
+<option value="+44">
++44 UK
+</option>
+
+<option value="+61">
++61 Australia
+</option>
+
+<option value="+971">
++971 UAE
+</option>
+
+</select>
+
+
+<input
+name="mobile"
+type="tel"
+placeholder="Mobile Number"
+value={form.mobile}
+onChange={handleChange}
+required
+className="
+flex-1
+px-5
+outline-none
+"
+/>
+
+</div>
+
+</div>
+
+
+
+<button
+type="submit"
+className="
+w-full
+h-14
+rounded-xl
+bg-gradient-to-r
+from-purple-600
+to-indigo-600
+text-white
+font-semibold
+hover:scale-[1.02]
+transition
+"
+>
+
+Send OTP
+
+</button>
+
+
+
+<div className="text-center">
+
+<p className="text-gray-500">
+
+Don't have an account?
+
+<a
+href="/signup"
+className="ml-2 text-purple-600 font-semibold"
+>
+
+Sign up
+
+</a>
+
+</p>
+
+</div>
+
+
+<div className="mt-10 flex items-center justify-center gap-6 text-gray-400">
+
+<div className="flex items-center gap-2">
+
+<User size={16}/>
+<span>Secure</span>
+
+</div>
+
+<div className="flex items-center gap-2">
+
+<Star size={16}/>
+<span>Trusted</span>
+
+</div>
+
+<div className="flex items-center gap-2">
+
+<Sparkles size={16}/>
+<span>AI Powered</span>
+
+</div>
+
+</div>
+
+</form>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+);
 };
 
 export default Login;

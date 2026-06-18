@@ -8,6 +8,11 @@ public class AstrologerDto
     public string? Bio { get; set; }
     public List<string> Specializations { get; set; } = new();
     public List<string> Languages { get; set; } = new();
+    public string? Experience { get; set; }
+    public decimal ChatPrice { get; set; }
+    public decimal VoicePrice { get; set; }
+    public decimal VideoPrice { get; set; }
+    public string? ProfilePhoto { get; set; }
     public decimal Rating { get; set; }
     public string Status { get; set; } = string.Empty;
     public int ActiveChatCount { get; set; }

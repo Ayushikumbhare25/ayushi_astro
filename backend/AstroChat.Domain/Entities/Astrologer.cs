@@ -11,6 +11,10 @@ public class Astrologer
     public List<string> Specializations { get; set; } = new();
     public List<string> Languages { get; set; } = new();
     public List<string> SupportedCountries { get; set; } = new();
+    public string? Experience { get; set; }
+    public decimal ChatPrice { get; set; } = 0m;
+    public decimal VoicePrice { get; set; } = 0m;
+    public decimal VideoPrice { get; set; } = 0m;
     public decimal Rating { get; set; } = 5.0m;
     public int TotalSessions { get; set; } = 0;
     public int MaxConcurrentChats { get; set; } = 3;

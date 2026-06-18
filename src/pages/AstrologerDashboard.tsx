@@ -305,6 +305,7 @@ import { fetchAstrologerChats } from "@/api/chat";
 import { updateAstrologerStatus, initializeSignalR } from "@/api/signalr";
 import API from "@/api/axios";
 import { astrologers } from "@/data/astrologers";
+import AstrologerNavbar from "./AstrologerNavbar";
 
 const AstrologerDashboard = () => {
   const [chats, setChats] = useState<any[]>([]);
@@ -381,14 +382,12 @@ const AstrologerDashboard = () => {
 
   return (
     <div>
-      <Navbar />
+      <AstrologerNavbar />
       <div className="p-6 mt-16 max-w-5xl mx-auto">
         <div className="flex justify-between items-center mb-6">
-          <h1 className="text-2xl font-bold">Astrologer Dashboard</h1>
-          <Button onClick={() => navigate("/complete-profile")}>
-            Edit Profile
-          </Button>
-          <Button onClick={toggleStatus}>{status}</Button>
+          <h1 className="text-2xl font-bold">Live Sessions</h1>
+         
+         
         </div>
 
         <div className="space-y-4">
@@ -403,7 +402,7 @@ const AstrologerDashboard = () => {
                 <div>
                   <h3 className="font-semibold">{chat.userName || "User"}</h3>
                   <p className="text-sm text-muted-foreground">
-                    {/* {chat.topic || "No topic"} */}
+                
                   </p>
                 </div>
                 <Button onClick={() => navigate(`/chat/${chat.id}`)}>
@@ -414,6 +413,7 @@ const AstrologerDashboard = () => {
           )}
         </div>
       </div>
+      
     </div>
   );
 };

@@ -4,6 +4,7 @@ import Navbar from "@/components/Navbar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { API_URL } from "../config/api";
 import { Sparkles } from "lucide-react";
 
 const Chat = () => {
@@ -29,7 +30,7 @@ const handleSubmit = async (e: React.FormEvent) => {
     
    
 
-    const res = await fetch("http://localhost:5247/api/chat", {
+    const res = await fetch(`${API_URL}/api/chat`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -42,14 +43,14 @@ const handleSubmit = async (e: React.FormEvent) => {
 
     const data = await res.json();
 
-    console.log("CHAT CREATED:", data); // 🔥 debug
+    console.log("CHAT CREATED:", data); // debug
 
     if (!data?.id) {
       alert("Chat create nahi hua");
       return;
     }
 
-    navigate(`/chat/${data.id}`); // ✅ correct
+    navigate(`/chat/${data.id}`); //  correct
   } catch (err) {
     console.log(err);
   }

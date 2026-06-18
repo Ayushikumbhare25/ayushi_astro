@@ -7,6 +7,7 @@ public interface IAstrologerService
 {
     Task<List<AstrologerDto>> GetAllAstrologersAsync();
     Task<AstrologerDto?> GetByIdAsync(Guid id);
+    Task<AstrologerDto?> GetByUserIdAsync(Guid userId);
     Task UpdateStatusAsync(Guid astrologerId, string status);
     Task<AstrologerDto?> FindBestAvailableAsync(string countryCode, Guid? excludeId = null);
     Task<bool> UpdateProfileAsync(Guid userId, UpdateAstrologerDto dto);

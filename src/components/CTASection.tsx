@@ -10,7 +10,7 @@ const CTASection = () => (
       <p className="mt-4 text-primary-foreground/80 max-w-xl mx-auto">
         Join thousands discovering the power of AI astrology. Start your free chat now and get instant, personalized guidance for your life journey.
       </p>
-      <a href="/signup">
+      <a href="/login">
         <Button size="lg" variant="secondary" className="mt-8 gap-2">
           Start Your Free Chat <ArrowRight className="h-5 w-5" />
         </Button>

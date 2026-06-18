@@ -1,6 +1,6 @@
 // src/pages/Profile.tsx
-import { useState } from "react";
-import { updateProfile } from "@/api/auth";
+import { useEffect, useState } from "react";
+import { getCurrentAstrologer, updateProfile } from "@/api/auth";
 import Navbar from "@/components/Navbar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,11 +15,42 @@ import { Sparkles, Globe, User as UserIcon, FileText, Loader2, X } from "lucide-
 const Profile = () => {
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
-  const [form, setForm] = useState({
-    displayName: "",
-    languages: "",
-    bio: "",
-  });
+  const initialForm = {
+  displayName: "",
+  languages: "",
+  bio: "",
+  specializations: [] as string[],
+};
+   const [form, setForm] = useState(initialForm);
+  // const [form, setForm] = useState({
+  //   displayName: "",
+  //   languages: "",
+  //   bio: "",
+  //   specializations: [] as string[],
+  // });
+
+  useEffect(() => {
+    const loadProfile = async () => {
+      const user = JSON.parse(localStorage.getItem("user") || "{}");
+      if (!user || user.role?.toLowerCase() !== "astrologer") {
+        return;
+      }
+
+      try {
+        const astrologer = await getCurrentAstrologer();
+        setForm({
+          displayName: astrologer.displayName || "",
+          languages: (astrologer.languages || []).join(", "),
+          bio: astrologer.bio || "",
+          specializations: astrologer.specializations || [],
+        });
+      } catch (error) {
+        console.error("Failed to load astrologer profile:", error);
+      }
+    };
+
+    loadProfile();
+  }, []);
 
   const languageList = form.languages
     .split(",")
@@ -52,6 +83,7 @@ const Profile = () => {
     }
 
     setLoading(true);
+   
     try {
       const token = localStorage.getItem("token") ?? "";
       await updateProfile(
@@ -59,10 +91,19 @@ const Profile = () => {
           displayName: form.displayName,
           languages: languageList,
           bio: form.bio,
-          specializations: [],
+          specializations: form.specializations,
         },
         token,
       );
+
+
+
+      const storedUser = JSON.parse(localStorage.getItem("user") || "{}");
+      if (storedUser) {
+        storedUser.displayName = form.displayName;
+        localStorage.setItem("user", JSON.stringify(storedUser));
+      }
+
       toast({
         title: "Profile updated",
         description: "Your changes have been saved successfully.",
@@ -194,7 +235,7 @@ const Profile = () => {
                   <Button
                     type="button"
                     variant="outline"
-                    onClick={() => setForm({ displayName: "", languages: "", bio: "" })}
+                   onClick={() => setForm(initialForm)}
                     disabled={loading}
                   >
                     Reset

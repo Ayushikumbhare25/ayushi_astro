@@ -36,6 +36,15 @@ public class AstrologerService : IAstrologerService
         return astrologer is null ? null : MapToDto(astrologer);
     }
 
+    public async Task<AstrologerDto?> GetByUserIdAsync(Guid userId)
+    {
+        var astrologer = await _db.Astrologers
+            .Include(a => a.User)
+            .FirstOrDefaultAsync(a => a.UserId == userId);
+
+        return astrologer is null ? null : MapToDto(astrologer);
+    }
+
     // ✅ UPDATE STATUS
     public async Task UpdateStatusAsync(Guid astrologerId, string status)
     {
@@ -80,18 +89,56 @@ public class AstrologerService : IAstrologerService
         return MapToDto(best.Astrologer);
     }
 
-    // ✅ UPDATE PROFILE (IMPORTANT)
+    // UPDATE PROFILE (IMPORTANT)
     public async Task<bool> UpdateProfileAsync(Guid userId, UpdateAstrologerDto dto)
     {
+        var user = await _db.Users.FindAsync(userId);
+        if (user == null) return false;
+
         var astrologer = await _db.Astrologers
             .FirstOrDefaultAsync(a => a.UserId == userId);
 
-        if (astrologer == null) return false;
+        if (!string.IsNullOrWhiteSpace(dto.ProfilePhoto))
+        {
+            user.AvatarUrl = dto.ProfilePhoto;
+        }
 
-        astrologer.DisplayName = dto.DisplayName;
-        astrologer.Languages = dto.Languages;
-        astrologer.Bio = dto.Bio;
-        astrologer.Specializations = dto.Specializations;
+        user.UpdatedAt = DateTime.UtcNow;
+
+        if (astrologer == null)
+        {
+            user.Role = Domain.Enums.UserRole.Astrologer;
+
+            astrologer = new Domain.Entities.Astrologer
+            {
+                UserId = userId,
+                DisplayName = dto.DisplayName,
+                Bio = dto.Bio,
+                Specializations = dto.Specializations ?? new List<string>(),
+                Languages = dto.Languages ?? new List<string>(),
+                Experience = dto.Experience,
+                ChatPrice = dto.ChatPrice ?? 0m,
+                VoicePrice = dto.VoicePrice ?? 0m,
+                VideoPrice = dto.VideoPrice ?? 0m,
+                Status = Domain.Enums.AstrologerStatus.Offline,
+                StatusUpdatedAt = DateTime.UtcNow,
+                CreatedAt = DateTime.UtcNow
+            };
+
+            user.AstrologerProfile = astrologer;
+            _db.Astrologers.Add(astrologer);
+        }
+        else
+        {
+            astrologer.DisplayName = dto.DisplayName;
+            astrologer.Languages = dto.Languages ?? astrologer.Languages;
+            astrologer.Bio = dto.Bio;
+            astrologer.Specializations = dto.Specializations ?? astrologer.Specializations;
+            astrologer.Experience = dto.Experience;
+            astrologer.ChatPrice = dto.ChatPrice ?? astrologer.ChatPrice;
+            astrologer.VoicePrice = dto.VoicePrice ?? astrologer.VoicePrice;
+            astrologer.VideoPrice = dto.VideoPrice ?? astrologer.VideoPrice;
+        }
 
         await _db.SaveChangesAsync();
         return true;
@@ -108,6 +155,11 @@ public class AstrologerService : IAstrologerService
             Bio = a.Bio,
             Specializations = a.Specializations,
             Languages = a.Languages,
+            Experience = a.Experience,
+            ChatPrice = a.ChatPrice,
+            VoicePrice = a.VoicePrice,
+            VideoPrice = a.VideoPrice,
+            ProfilePhoto = a.User.AvatarUrl,
             Rating = a.Rating,
             Status = a.Status.ToString(),
             ActiveChatCount = a.ActiveChatCount,

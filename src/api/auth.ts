@@ -103,16 +103,46 @@ export const getAstrologers = async () => {
 
 // Update astrologer profile
 export const updateProfile = async (data, token) => {
+  const authToken = token || localStorage.getItem("token");
+  if (!authToken) {
+    throw new Error("Missing authentication token for profile update.");
+  }
+
   try {
     const response = await API.put("/astrologer/profile", data, {
       headers: {
-        Authorization: `Bearer ${token}`,
+        Authorization: `Bearer ${authToken}`,
       },
     });
     return response.data; // Return the data from the response
   } catch (error) {
     console.error("Profile update error:", error);
     throw error; // Propagate the error for further handling
+  }
+};
+
+export const getAstrologerById = async (id) => {
+  try {
+    const response = await API.get(`/astrologer/${id}`);
+    return response.data;
+  } catch (error) {
+    console.error("Fetch astrologer by ID error:", error);
+    throw error;
+  }
+};
+
+export const getCurrentAstrologer = async () => {
+  const token = localStorage.getItem("token");
+  try {
+    const response = await API.get("/astrologer/me", {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+    return response.data;
+  } catch (error) {
+    console.error("Fetch current astrologer error:", error);
+    throw error;
   }
 };
 

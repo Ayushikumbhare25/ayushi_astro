@@ -60,8 +60,8 @@ public async Task<IActionResult> UpdateStatus([FromBody] UpdateStatusDto dto)
 
     return Ok(new { message = "Status updated" });
 }
-[HttpPut("profile")]
-[Authorize(Roles = "Astrologer")]
+[HttpPut("profile")]              //ayushii
+[Authorize]
 public async Task<IActionResult> UpdateProfile([FromBody] UpdateAstrologerDto dto)
 {
     var userId = Guid.Parse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)!.Value);
@@ -71,6 +71,17 @@ public async Task<IActionResult> UpdateProfile([FromBody] UpdateAstrologerDto dt
     if (!result)
         return NotFound();
 
-    return Ok(new { message = "Profile updated successfully" });
+    var astrologer = await _service.GetByUserIdAsync(userId);
+    return Ok(new { message = "Profile updated successfully", astrologer });
+}
+
+[HttpGet("me")]
+[Authorize]
+public async Task<IActionResult> GetCurrent()
+{
+    var userId = Guid.Parse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)!.Value);
+    var astrologer = await _service.GetByUserIdAsync(userId);
+    if (astrologer is null) return NotFound();
+    return Ok(astrologer);
 }
 }
